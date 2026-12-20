@@ -621,7 +621,6 @@ time {
 
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
-.direct { margin-bottom: 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 1.5rem; font-family: var(--sans); }
 
 /* Footer */
@@ -644,8 +643,24 @@ time {
 }
 @media (max-width: 560px) {
   .site-header { flex-direction: column; align-items: flex-start; gap: 0.6rem; position: static; }
+  .site-header nav { margin-right: 0; }
+  .site-header ul { flex-wrap: wrap; gap: 0 1.1rem; }
   .wordmark { margin-right: 0; }
   .portrait { width: 140px; height: 140px; }
+}
+
+/* Phones and tablets: no hover, so the hint talks about tapping, and
+   small links get enough height to hit with a finger (about 44px). */
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-pointer { display: none; }
+  .hint-touch { display: inline; }
+}
+@media (pointer: coarse) {
+  .site-header nav a,
+  .links a,
+  .scene-action { display: inline-block; padding-block: 0.7rem; }
+  .links { gap: 0 1.75rem; }
 }
 
 @media print {

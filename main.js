@@ -113,8 +113,8 @@
       setStatus("Message sent. I'll reply within a week.", "ok");
     } catch (err) {
       setStatus(err.name === "AbortError"
-        ? "Sending is taking too long. Try again in a minute, or email me directly."
-        : "Your message didn't send. Check your connection and try again, or email me directly.", "error");
+        ? "Sending is taking too long. Try again in a minute, or message me on LinkedIn."
+        : "Your message didn't send. Check your connection and try again, or message me on LinkedIn.", "error");
     } finally {
       clearTimeout(slowTimer);
       clearTimeout(giveUpTimer);
