@@ -1,6 +1,6 @@
 // Hero figure: two interactive scenes on one canvas (the Laguerre–Gauss light
 // modes live in the hero background, see modes-bg.js).
-//   qec     - a distance-5 surface code with live syndromes
+//   qec     - a surface code growing from distance 3 to 9, then lattice surgery
 //   network - a metropolitan quantum network with entanglement swapping
 // Every scene answers clicks on the canvas, and the action button below it does
 // the same for keyboard users. With reduced motion, nothing moves by itself.
@@ -45,185 +45,336 @@
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // ---- scene 2: surface code -------------------------------------------------
+  // ---- scene 1: surface code, growing from distance 3 to 9, then lattice surgery
+  // Stages run on their own (unless reduced motion is on); "Next step" moves on
+  // by hand. Clicking a data qubit adds an error at any stage.
   function QecScene() {
-    const d = 5;
-    const qIndex = (i, j) => j * d + i;
-    const errors = new Uint8Array(d * d); // 0 none, 1 X error, 2 Z error
-    const flash = new Float32Array(d * d); // correction ring, 0..1
+    const SURGERY_D = 5;       // distance of each patch in the lattice-surgery demo
+    const PATCH_HOLD = 7000;   // time on each distance, ms
+    const GROW_MS = 1100;      // growth animation between distances
+    const FADE_MS = 1000;      // cross-fade between unrelated layouts
+    const MERGE_MS = 1200;     // merge and split animations
+    const USER_PAUSE = 6000;   // no automatic stage change right after a click
+    const stages = [
+      { kind: "patch", d: 3 },
+      { kind: "patch", d: 5 },
+      { kind: "patch", d: 7 },
+      { kind: "patch", d: 9 },
+      { kind: "surgery", merged: false, hold: 3400, step: "before" },
+      { kind: "surgery", merged: true, hold: 5600, step: "merged" },
+      { kind: "surgery", merged: false, hold: 3400, step: "after" },
+    ];
 
-    // Rotated surface code: faces between qubits, checkerboard X/Z checks,
-    // weight-2 X checks on the top and bottom edges, Z checks on left and right.
-    const faces = [];
-    for (let j = -1; j < d; j++) {
-      for (let i = -1; i < d; i++) {
-        const corners = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]
-          .filter(([a, b]) => a >= 0 && a < d && b >= 0 && b < d);
-        const type = (((i + j) % 2) + 2) % 2 === 0 ? "Z" : "X";
-        let side = null;
-        if (corners.length === 4) side = "bulk";
-        else if (corners.length === 2) {
-          if ((j === -1 || j === d - 1) && type === "X") side = j === -1 ? "top" : "bottom";
-          else if ((i === -1 || i === d - 1) && type === "Z") side = i === -1 ? "left" : "right";
+    // Rotated surface code on the w x h data qubits with top-left corner (i0, j0).
+    // Checks sit on the faces between qubits in a checkerboard of X and Z; the
+    // weight-2 checks on the top and bottom edges are X, on the left and right Z.
+    function rectFaces(w, h, i0, j0) {
+      const faces = [];
+      const inside = (a, b) => a >= i0 && a < i0 + w && b >= j0 && b < j0 + h;
+      for (let j = j0 - 1; j < j0 + h; j++) {
+        for (let i = i0 - 1; i < i0 + w; i++) {
+          const corners = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([a, b]) => inside(a, b));
+          const type = (((i + j) % 2) + 2) % 2 === 0 ? "Z" : "X";
+          let side = null;
+          if (corners.length === 4) side = "bulk";
+          else if (corners.length === 2) {
+            if ((j === j0 - 1 || j === j0 + h - 1) && type === "X") side = j === j0 - 1 ? "top" : "bottom";
+            else if ((i === i0 - 1 || i === i0 + w - 1) && type === "Z") side = i === i0 - 1 ? "left" : "right";
+          }
+          if (side) faces.push({ key: `${i},${j},${side}`, i, j, type, side, q: corners.map(([a, b]) => `${a},${b}`) });
         }
-        if (side) faces.push({ i, j, type, side, q: corners.map(([a, b]) => qIndex(a, b)), glow: 0 });
       }
+      return faces;
     }
+    function rectQubits(w, h, i0, j0) {
+      const qs = [];
+      for (let j = j0; j < j0 + h; j++) for (let i = i0; i < i0 + w; i++) qs.push({ key: `${i},${j}`, i, j });
+      return qs;
+    }
+    function geometry(stage) {
+      let faces, qubits;
+      if (stage.kind === "patch") {
+        faces = rectFaces(stage.d, stage.d, 0, 0);
+        qubits = rectQubits(stage.d, stage.d, 0, 0);
+      } else if (stage.merged) {
+        faces = rectFaces(2 * SURGERY_D + 1, SURGERY_D, 0, 0);
+        qubits = rectQubits(2 * SURGERY_D + 1, SURGERY_D, 0, 0);
+      } else {
+        faces = [...rectFaces(SURGERY_D, SURGERY_D, 0, 0), ...rectFaces(SURGERY_D, SURGERY_D, SURGERY_D + 1, 0)];
+        qubits = [...rectQubits(SURGERY_D, SURGERY_D, 0, 0), ...rectQubits(SURGERY_D, SURGERY_D, SURGERY_D + 1, 0)];
+      }
+      const is = qubits.map((q) => q.i), js = qubits.map((q) => q.j);
+      return {
+        faces, qubits,
+        cx: (Math.min(...is) + Math.max(...is)) / 2,
+        cy: (Math.min(...js) + Math.max(...js)) / 2,
+        spanX: Math.max(...is) - Math.min(...is),
+        spanY: Math.max(...js) - Math.min(...js),
+      };
+    }
+    // Checks that exist only once the patches merge: the seam.
+    const splitKeys = new Set(geometry(stages[4]).faces.map((f) => f.key));
 
-    let s = 60, ox = 0, oy = 0, r = 9;
-    let clock = 0;
+    let index = 0;
+    let geo = geometry(stages[0]);
+    let trans = null;          // { from, offset: [di, dj] | null, t, dur, grow }
+    let errors = new Map();    // qubit key -> 1 (X error) or 2 (Z error)
+    let flash = new Map();     // qubit key -> correction ring, 1..0
+    let glow = new Map();      // face key -> syndrome glow, 0..1
+    let seam = 0;              // seam highlight while merged, 0..1
+    let clock = 0, stageTime = 0, idleSince = 0, pauseUntil = 0;
     let correctAt = null;
-    let correcting = null; // { t, qs, cleared }
-    let idleSince = 0;
+    let correcting = null;     // { t, keys, cleared }
 
-    function layout() {
+    // Spacing and centre for a layout, in canvas pixels.
+    function fit(g) {
       const size = Math.min(W, H);
-      const pad = size * 0.16;
-      s = (size - 2 * pad) / (d - 1);
-      ox = (W - (d - 1) * s) / 2;
-      oy = (H - (d - 1) * s) / 2;
-      r = s * 0.15;
+      const pad = size * 0.13;
+      const s = Math.min((W - 2 * pad) / Math.max(1, g.spanX), (H - 2 * pad) / Math.max(1, g.spanY), size * 0.2);
+      return { s, cx: g.cx, cy: g.cy };
     }
-    const qx = (i) => ox + i * s;
-    const qy = (j) => oy + j * s;
 
-    // A Z check flags X errors on its qubits; an X check flags Z errors.
-    function lit(f) {
+    const stage = () => stages[index];
+    const errorCount = () => errors.size;
+    const lit = (f) => {
       let parity = 0;
-      for (const q of f.q) {
-        if ((f.type === "Z" && errors[q] === 1) || (f.type === "X" && errors[q] === 2)) parity ^= 1;
+      for (const k of f.q) {
+        const e = errors.get(k);
+        if ((f.type === "Z" && e === 1) || (f.type === "X" && e === 2)) parity ^= 1;
       }
       return parity === 1;
-    }
-    const errorCount = () => errors.reduce((n, e) => n + (e ? 1 : 0), 0);
+    };
 
-    function scheduleCorrection(delay) {
-      correctAt = clock + delay;
-      correcting = null;
+    function scheduleCorrection(delay) { correctAt = clock + delay; correcting = null; }
+
+    // Picks one error, sometimes with a neighbour failing too: an error chain,
+    // which lights checks only at its ends.
+    function randomErrorPick() {
+      const free = geo.qubits.filter((q) => !errors.has(q.key));
+      if (!free.length) return null;
+      const q = pick(free);
+      const kind = Math.random() < 0.5 ? 1 : 2;
+      const keys = [q.key];
+      if (Math.random() < 0.4) {
+        const all = new Set(geo.qubits.map((p) => p.key));
+        const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => `${q.i + a},${q.j + b}`)
+          .filter((k) => all.has(k) && !errors.has(k));
+        if (nb.length) keys.push(pick(nb));
+      }
+      return { keys, kind };
     }
 
     function addRandomError() {
-      const free = [];
-      for (let q = 0; q < d * d; q++) if (!errors[q]) free.push(q);
-      if (!free.length) return;
-      const q = pick(free);
-      const kind = Math.random() < 0.5 ? 1 : 2;
-      errors[q] = kind;
-      // Sometimes a neighbour fails too: an error chain, which lights checks
-      // only at its two ends.
-      if (Math.random() < 0.4) {
-        const i = q % d, j = Math.floor(q / d);
-        const nb = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]
-          .filter(([a, b]) => a >= 0 && a < d && b >= 0 && b < d && !errors[qIndex(a, b)]);
-        if (nb.length) { const [a, b] = pick(nb); errors[qIndex(a, b)] = kind; }
+      if (trans) return;
+      // A chain along an edge can equal a check itself and light nothing;
+      // the demo skips those so every random error visibly lights checks.
+      const MAX_TRIES = 12;
+      for (let tryNo = 0; tryNo < MAX_TRIES; tryNo++) {
+        const choice = randomErrorPick();
+        if (!choice) return;
+        for (const k of choice.keys) errors.set(k, choice.kind);
+        if (geo.faces.some(lit)) break;
+        for (const k of choice.keys) errors.delete(k);
       }
-      scheduleCorrection(1900);
+      if (errors.size) scheduleCorrection(1900);
     }
 
-    function faceCenter(f) {
-      const cx = qx(f.i + 0.5), cy = qy(f.j + 0.5);
-      const inset = s * 0.28;
-      if (f.side === "top") return [cx, qy(0) - inset];
-      if (f.side === "bottom") return [cx, qy(d - 1) + inset];
-      if (f.side === "left") return [qx(0) - inset, cy];
-      if (f.side === "right") return [qx(d - 1) + inset, cy];
-      return [cx, cy];
+    function goTo(next) {
+      const from = geo, a = stage(), b = stages[next];
+      let offset = null, dur = FADE_MS, grow = false;
+      if (a.kind === "patch" && b.kind === "patch" && b.d > a.d) {
+        offset = [(b.d - a.d) / 2, (b.d - a.d) / 2]; dur = GROW_MS; grow = true;
+      } else if (a.kind === "surgery" && b.kind === "surgery") {
+        offset = [0, 0]; dur = MERGE_MS;
+      }
+      index = next;
+      geo = geometry(b);
+      errors = new Map(); flash = new Map(); glow = new Map();
+      correctAt = null; correcting = null;
+      trans = calm() ? null : { from, offset, t: 0, dur, grow, fromStage: a };
+      stageTime = 0;
+      idleSince = clock;
     }
 
-    function facePath(f) {
-      ctx.beginPath();
-      if (f.side === "bulk") {
-        ctx.rect(qx(f.i), qy(f.j), s, s);
-      } else if (f.side === "top") {
-        ctx.arc(qx(f.i + 0.5), qy(0), s / 2, Math.PI, 2 * Math.PI);
-      } else if (f.side === "bottom") {
-        ctx.arc(qx(f.i + 0.5), qy(d - 1), s / 2, 0, Math.PI);
-      } else if (f.side === "left") {
-        ctx.arc(qx(0), qy(f.j + 0.5), s / 2, Math.PI / 2, (3 * Math.PI) / 2);
-      } else {
-        ctx.arc(qx(d - 1), qy(f.j + 0.5), s / 2, -Math.PI / 2, Math.PI / 2);
+    // What to draw this frame: faces and qubits with opacities, and the layout.
+    function view() {
+      const L = fit(geo);
+      const all = (g, alpha, layout) => ({
+        faces: g.faces.map((f) => ({ f, alpha })),
+        qubits: g.qubits.map((q) => ({ q, alpha })),
+        layout,
+      });
+      if (!trans) return all(geo, 1, L);
+      const u = ease(trans.t / trans.dur);
+      const F = fit(trans.from);
+      if (!trans.offset) {
+        return u < 0.5 ? all(trans.from, 1 - 2 * u, F) : all(geo, 2 * u - 1, L);
       }
-      ctx.closePath();
+      const [di, dj] = trans.offset;
+      const shiftF = (f) => ({ ...f, i: f.i + di, j: f.j + dj, key: `${f.i + di},${f.j + dj},${f.side}` });
+      const fromFaces = trans.from.faces.map(shiftF);
+      const fromQ = new Set(trans.from.qubits.map((q) => `${q.i + di},${q.j + dj}`));
+      const fromF = new Set(fromFaces.map((f) => f.key));
+      const toF = new Set(geo.faces.map((f) => f.key));
+      const faces = [
+        ...geo.faces.map((f) => ({ f, alpha: fromF.has(f.key) ? 1 : u })),
+        ...fromFaces.filter((f) => !toF.has(f.key)).map((f) => ({ f, alpha: 1 - u })),
+      ];
+      const qubits = geo.qubits.map((q) => ({ q, alpha: fromQ.has(q.key) ? 1 : u }));
+      const layout = {
+        s: F.s + (L.s - F.s) * u,
+        cx: F.cx + di + (L.cx - F.cx - di) * u,
+        cy: F.cy + dj + (L.cy - F.cy - dj) * u,
+      };
+      return { faces, qubits, layout };
     }
 
     function label() {
+      const st = stage();
+      if (trans && trans.grow) return `Growing the code: distance ${trans.fromStage.d} to ${st.d}`;
       if (correcting) {
-        const n = correcting.qs.length;
+        const n = correcting.keys.length;
         return `Decoder correcting ${n} error${n === 1 ? "" : "s"}`;
       }
-      const n = faces.filter(lit).length;
+      const n = geo.faces.filter(lit).length;
       if (n) return `Syndrome: ${n} check${n === 1 ? "" : "s"} lit`;
       if (errorCount()) return "Errors present, but no check sees them";
-      return "Surface code, distance 5: no errors detected";
+      if (st.kind === "patch") {
+        const t = (st.d - 1) / 2;
+        return `Distance ${st.d}: corrects any ${t} error${t === 1 ? "" : "s"}`;
+      }
+      if (st.step === "before") return "Lattice surgery: two logical qubits";
+      if (st.step === "merged") return "Merged: the seam measures X⊗X";
+      return "Split again: joint measurement done";
     }
 
-    layout();
+    function caption() {
+      const st = stage();
+      if (st.kind === "patch") {
+        return `A distance-${st.d} surface code: ${st.d * st.d} data qubits hold one logical qubit. Click a data qubit to give it an X or Z error. The checks around it light up, and a real-time decoder reads them to correct it.`;
+      }
+      return "Lattice surgery, how surface codes compute: two distance-5 logical qubits merge along their edge. The new checks in the seam, in mint, measure X⊗X between them, and splitting them again completes the operation.";
+    }
+
+    // ---- drawing helpers, in the frame's layout
+    let LX = (i) => i, LY = (j) => j, S = 40;
+    function setLayout(l) {
+      S = l.s;
+      LX = (i) => W / 2 + (i - l.cx) * S;
+      LY = (j) => H / 2 + (j - l.cy) * S;
+    }
+    function facePath(f) {
+      ctx.beginPath();
+      const x = LX(f.i), y = LY(f.j);
+      if (f.side === "bulk") ctx.rect(x, y, S, S);
+      else if (f.side === "top") ctx.arc(x + S / 2, y + S, S / 2, Math.PI, 2 * Math.PI);
+      else if (f.side === "bottom") ctx.arc(x + S / 2, y, S / 2, 0, Math.PI);
+      else if (f.side === "left") ctx.arc(x + S, y + S / 2, S / 2, Math.PI / 2, (3 * Math.PI) / 2);
+      else ctx.arc(x, y + S / 2, S / 2, -Math.PI / 2, Math.PI / 2);
+      ctx.closePath();
+    }
+    function faceCenter(f) {
+      const x = LX(f.i), y = LY(f.j), inset = S * 0.22;
+      if (f.side === "top") return [x + S / 2, y + S - inset];
+      if (f.side === "bottom") return [x + S / 2, y + inset];
+      if (f.side === "left") return [x + S - inset, y + S / 2];
+      if (f.side === "right") return [x + inset, y + S / 2];
+      return [x + S / 2, y + S / 2];
+    }
 
     return {
-      text: "A distance-5 surface code. Click a data qubit to give it an X or Z error. The stabilizer checks around it light up, and that syndrome is what a real-time decoder reads to find and correct errors.",
+      text: caption(),
+      caption,
       action: "Add an error",
-      aria: "Surface code lattice of 25 data qubits surrounded by stabilizer checks",
+      aria: "Surface code lattice growing from distance 3 to 9, then two patches joined by lattice surgery",
       label,
-      onAction: addRandomError,
+      onAction() { addRandomError(); pauseUntil = clock + USER_PAUSE; },
+      onNext() { goTo((index + 1) % stages.length); },
       onClick(x, y) {
-        let best = -1, bestD = Infinity;
-        for (let q = 0; q < d * d; q++) {
-          const dx = x - qx(q % d), dy = y - qy(Math.floor(q / d));
-          const dist = Math.hypot(dx, dy);
+        if (trans) return;
+        setLayout(fit(geo));
+        let best = null, bestD = Infinity;
+        for (const q of geo.qubits) {
+          const dist = Math.hypot(x - LX(q.i), y - LY(q.j));
           if (dist < bestD) { bestD = dist; best = q; }
         }
-        if (bestD > s * 0.45) return;
-        errors[best] = (errors[best] + 1) % 3;
+        if (!best || bestD > S * 0.45) return;
+        const next = ((errors.get(best.key) || 0) + 1) % 3;
+        if (next) errors.set(best.key, next); else errors.delete(best.key);
         scheduleCorrection(2200);
+        pauseUntil = clock + USER_PAUSE;
       },
-      resize: layout,
+      resize() {},
       update(dt) {
         clock += dt;
+        if (trans) {
+          trans.t += dt;
+          if (trans.t >= trans.dur) trans = null;
+        }
+        stageTime += dt;
         const k = calm() ? 1 : Math.min(1, dt / 140);
-        for (const f of faces) f.glow += ((lit(f) ? 1 : 0) - f.glow) * k;
-        for (let q = 0; q < d * d; q++) flash[q] = Math.max(0, flash[q] - dt / 700);
+        for (const f of geo.faces) glow.set(f.key, (glow.get(f.key) || 0) + ((lit(f) ? 1 : 0) - (glow.get(f.key) || 0)) * k);
+        for (const [key, v] of flash) { if (v - dt / 700 <= 0) flash.delete(key); else flash.set(key, v - dt / 700); }
+        const merged = stage().kind === "surgery" && stage().merged && !trans;
+        seam += ((merged ? 1 : 0) - seam) * (calm() ? 1 : Math.min(1, dt / 300));
 
         if (correctAt !== null && clock >= correctAt) {
           correctAt = null;
-          const qs = [];
-          for (let q = 0; q < d * d; q++) if (errors[q]) qs.push(q);
-          if (qs.length) correcting = { t: 0, qs, cleared: false };
+          const keys = [...errors.keys()];
+          if (keys.length) correcting = { t: 0, keys, cleared: false };
         }
         if (correcting) {
           correcting.t += calm() ? 1000 : dt;
           if (!correcting.cleared && correcting.t >= 450) {
-            for (const q of correcting.qs) { errors[q] = 0; flash[q] = calm() ? 0 : 1; }
+            for (const key of correcting.keys) { errors.delete(key); if (!calm()) flash.set(key, 1); }
             correcting.cleared = true;
           }
           if (correcting.t >= 900) { correcting = null; idleSince = clock; }
         }
-        if (!calm() && !correcting && correctAt === null && !errorCount() && clock - idleSince > 2600) {
-          addRandomError();
-        }
+        if (calm() || trans) return;
+
+        const st = stage();
+        const hold = st.kind === "patch" ? PATCH_HOLD : st.hold;
+        const clean = !correcting && correctAt === null && !errorCount();
+        if (st.kind === "patch" && clean && stageTime < hold - 2500 && clock - idleSince > 2200) addRandomError();
+        if (stageTime >= hold && clean && clock - idleSince > 700 && clock >= pauseUntil) goTo((index + 1) % stages.length);
       },
       draw() {
         ctx.clearRect(0, 0, W, H);
+        const v = view();
+        setLayout(v.layout);
         const pulse = 0.5 + 0.5 * Math.sin(clock / 260);
+        const r = Math.max(3, S * 0.15);
 
-        for (const f of faces) {
+        for (const { f, alpha } of v.faces) {
+          if (alpha <= 0.01) continue;
+          ctx.globalAlpha = alpha;
           facePath(f);
           ctx.fillStyle = f.type === "X"
             ? rgba(colors.pump, colors.dark ? 0.2 : 0.14)
             : rgba(colors.ink, colors.dark ? 0.09 : 0.06);
           ctx.fill();
-          if (f.glow > 0.01) {
-            ctx.fillStyle = rgba(colors.warm, (0.45 + 0.3 * pulse) * f.glow);
+          const isSeam = stage().kind === "surgery" && !splitKeys.has(f.key);
+          if (isSeam && (seam > 0.01 || trans)) {
+            ctx.fillStyle = rgba(colors.mint, (0.28 + 0.2 * pulse) * Math.max(seam, trans ? 0.6 : 0));
             ctx.fill();
           }
-          ctx.lineWidth = 2;
+          const g = glow.get(f.key) || 0;
+          if (g > 0.01) {
+            ctx.fillStyle = rgba(colors.warm, (0.45 + 0.3 * pulse) * g);
+            ctx.fill();
+          }
+          ctx.lineWidth = S > 30 ? 2 : 1.25;
           ctx.strokeStyle = colors.bench;
           ctx.stroke();
         }
 
         // Measurement qubits at the centre of each check.
-        for (const f of faces) {
+        for (const { f, alpha } of v.faces) {
+          if (alpha <= 0.01) continue;
+          ctx.globalAlpha = alpha;
           const [cx, cy] = faceCenter(f);
-          const g = f.glow;
+          const g = glow.get(f.key) || 0;
           if (g > 0.01) {
             ctx.save();
             ctx.shadowColor = colors.warm;
@@ -231,7 +382,7 @@
             ctx.beginPath();
             ctx.arc(cx, cy, r * (0.55 + 0.25 * g * pulse), 0, 2 * Math.PI);
             ctx.fillStyle = colors.warm;
-            ctx.globalAlpha = Math.max(0.35, g);
+            ctx.globalAlpha = alpha * Math.max(0.35, g);
             ctx.fill();
             ctx.restore();
           } else {
@@ -246,33 +397,37 @@
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.font = font(Math.round(r * 1.15), 700);
-        for (let q = 0; q < d * d; q++) {
-          const x = qx(q % d), y = qy(Math.floor(q / d));
-          if (flash[q] > 0) {
+        for (const { q, alpha } of v.qubits) {
+          if (alpha <= 0.01) continue;
+          ctx.globalAlpha = alpha;
+          const x = LX(q.i), y = LY(q.j);
+          const fl = flash.get(q.key) || 0;
+          if (fl > 0) {
             ctx.beginPath();
-            ctx.arc(x, y, r * (1.2 + 1.6 * (1 - flash[q])), 0, 2 * Math.PI);
-            ctx.strokeStyle = rgba(colors.mint, flash[q]);
+            ctx.arc(x, y, r * (1.2 + 1.6 * (1 - fl)), 0, 2 * Math.PI);
+            ctx.strokeStyle = rgba(colors.mint, fl);
             ctx.lineWidth = 2.5;
             ctx.stroke();
           }
           ctx.beginPath();
           ctx.arc(x, y, r, 0, 2 * Math.PI);
-          const e = errors[q];
+          const e = errors.get(q.key);
           ctx.fillStyle = e ? colors.ink : colors.paper;
           ctx.fill();
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = r > 5 ? 1.5 : 1;
           ctx.strokeStyle = e ? colors.ink : colors.graphite;
           ctx.stroke();
-          if (e) {
+          if (e && r >= 6) {
             ctx.fillStyle = colors.bench;
             ctx.fillText(e === 1 ? "X" : "Z", x, y + 0.5);
           }
         }
+        ctx.globalAlpha = 1;
       },
     };
   }
 
-  // ---- scene 3: metropolitan quantum network ---------------------------------
+  // ---- scene 2: metropolitan quantum network ---------------------------------
   function NetworkScene() {
     const sites = [
       { n: "Leiden", x: 0.36, y: 0.08 },
@@ -523,12 +678,46 @@
   // ---- runner ----------------------------------------------------------------
   readColors();
   const scenes = { qec: QecScene(), network: NetworkScene() };
+  const order = Object.keys(scenes);
+  const nextEl = document.getElementById("scene-next");
+  const thumb = document.querySelector(".scene-switch .scene-thumb");
+  const SLIDE_MS = 520;
   let scene = scenes.qec;
-  let lastLabel = null;
+  let slide = null; // { from, t, dir }: the previous scene sliding out
+  let lastLabel = null, lastText = null;
 
   function refreshLabel() {
     const l = scene.label();
     if (l !== lastLabel) { labelEl.textContent = l; lastLabel = l; }
+    const t = scene.caption ? scene.caption() : scene.text;
+    if (t !== lastText) { textEl.textContent = t; lastText = t; }
+  }
+
+  // Draws the current scene; during a switch, the old scene slides out one way
+  // while the new one slides in behind it.
+  function render() {
+    if (!slide) { scene.draw(); return; }
+    const u = ease(slide.t / SLIDE_MS);
+    ctx.clearRect(0, 0, W, H);
+    for (const [sc, x] of [[slide.from, -slide.dir * W * u], [scene, slide.dir * W * (1 - u)]]) {
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.clip();
+      sc.draw();
+      ctx.restore();
+    }
+  }
+
+  // The highlight pill under the pressed switch button glides to the new one.
+  function placeThumb(animate) {
+    const on = [...switches].find((b) => b.getAttribute("aria-pressed") === "true");
+    if (!thumb || !on) return;
+    thumb.classList.toggle("no-anim", !animate);
+    thumb.style.width = on.offsetWidth + "px";
+    thumb.style.height = on.offsetHeight + "px";
+    thumb.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
   }
 
   function resize() {
@@ -541,18 +730,25 @@
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const sc of Object.values(scenes)) sc.resize && sc.resize();
-    scene.draw(true);
+    placeThumb(false);
+    render();
   }
 
-  function setScene(name) {
-    scene = scenes[name];
+  function setScene(name, animate) {
+    const next = scenes[name];
+    if (next !== scene && animate && !calm()) {
+      const dir = order.indexOf(name) > order.indexOf(order.find((k) => scenes[k] === scene)) ? 1 : -1;
+      slide = { from: scene, t: 0, dir };
+    }
+    scene = next;
     switches.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === name)));
-    textEl.textContent = scene.text;
+    placeThumb(animate);
     actionEl.textContent = scene.action;
+    if (nextEl) nextEl.hidden = !scene.onNext;
     canvas.setAttribute("aria-label", scene.aria);
-    lastLabel = null;
+    lastLabel = lastText = null;
     refreshLabel();
-    scene.draw(true);
+    render();
   }
 
   let running = false;
@@ -562,8 +758,9 @@
     if (!running) return;
     const dt = last ? Math.min(t - last, 100) : 16;
     last = t;
+    if (slide && (slide.t += dt) >= SLIDE_MS) slide = null;
     scene.update(dt);
-    scene.draw(false);
+    render();
     refreshLabel();
     requestAnimationFrame(frame);
   }
@@ -573,27 +770,28 @@
     else if (!should) running = false;
   }
 
-  switches.forEach((b) => b.addEventListener("click", () => setScene(b.dataset.scene)));
-  actionEl.addEventListener("click", () => { scene.onAction(); refreshLabel(); scene.draw(true); });
+  switches.forEach((b) => b.addEventListener("click", () => setScene(b.dataset.scene, true)));
+  actionEl.addEventListener("click", () => { scene.onAction(); refreshLabel(); render(); });
+  if (nextEl) nextEl.addEventListener("click", () => { scene.onNext && scene.onNext(); refreshLabel(); render(); });
   canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     scene.onClick(e.clientX - rect.left, e.clientY - rect.top);
     refreshLabel();
-    scene.draw(true);
+    render();
   });
   document.addEventListener("themechange", () => {
     readColors();
     for (const sc of Object.values(scenes)) sc.onTheme && sc.onTheme();
-    scene.draw(true);
+    render();
   });
   document.addEventListener("visibilitychange", updateRunning);
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; updateRunning(); }).observe(canvas);
   }
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scene.draw(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { placeThumb(false); render(); });
 
   resize();
-  setScene("qec");
+  setScene("qec", false);
   updateRunning();
 })();

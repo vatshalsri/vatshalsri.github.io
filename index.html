@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612202024">
+  <link rel="stylesheet" href="styles.css?v=202612202052">
 </head>
 <body>
   <canvas id="modes-bg" class="modes-bg" aria-hidden="true"></canvas>
@@ -49,7 +49,7 @@
         <p class="lede">Quantum physicist. I lead the Quantum Application Engineering team at Qblox in Delft, building and validating applications on full-stack quantum computing control hardware and software for superconducting and optically addressable qubits. Co-inventor on four patents.</p>
         <p class="availability">Alongside that, I help quantum startups find their market, define what their product needs to do, and plan how to bring it to customers.</p>
         <div class="actions">
-          <a class="button primary" href="#contact">Discuss a project</a>
+          <a class="button primary" href="#contact">Consult on a project</a>
           <a class="button" href="assets/Vatshal_Srivastav_CV.pdf" download>Download CV (PDF)</a>
         </div>
         <p class="bg-hint">Hidden behind this page are Laguerre–Gauss and Bessel modes, shapes of structured light like the photons that carried the high-dimensional entanglement in my doctoral work. <span class="hint-pointer">Move your cursor to reveal them, or click anywhere to send a ripple through them.</span><span class="hint-touch">Tap anywhere to send a ripple through them.</span></p>
@@ -57,6 +57,7 @@
 
       <figure class="scene-figure glass">
         <div class="scene-switch" role="group" aria-label="Illustration">
+          <span class="scene-thumb" aria-hidden="true"></span>
           <button type="button" data-scene="qec" aria-pressed="true">Error correction</button>
           <button type="button" data-scene="network" aria-pressed="false">Quantum network</button>
         </div>
@@ -64,7 +65,10 @@
         <figcaption>
           <span class="scene-label" id="scene-label"></span>
           <span id="scene-text"></span>
-          <button type="button" class="scene-action" id="scene-action">Add an error</button>
+          <span class="scene-actions">
+            <button type="button" class="scene-action" id="scene-action">Add an error</button>
+            <button type="button" class="scene-action" id="scene-next">Next step</button>
+          </span>
         </figcaption>
       </figure>
     </section>
@@ -413,8 +417,8 @@
     <p>© 2026 Vatshal Srivastav. Delft, Netherlands.</p>
   </footer>
 
-  <script src="main.js?v=202612202024"></script>
-  <script src="scenes.js?v=202612202024"></script>
-  <script src="modes-bg.js?v=202612202024"></script>
+  <script src="main.js?v=202612202052"></script>
+  <script src="scenes.js?v=202612202052"></script>
+  <script src="modes-bg.js?v=202612202052"></script>
 </body>
 </html>

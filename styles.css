@@ -279,22 +279,40 @@ h1 .degree { font-weight: 400; color: var(--graphite); }
   mask-image: linear-gradient(to bottom, #000 70%, transparent);
 }
 .hero-text.glass { padding: clamp(1.5rem, 3vw, 2.5rem); }
+/* Segmented switch: a pill-shaped track; the highlight glides between buttons. */
 .scene-switch {
-  display: flex; flex-wrap: wrap; gap: 0.35rem;
+  position: relative;
+  display: inline-flex; flex-wrap: wrap; gap: 0.2rem;
+  align-self: flex-start;
+  padding: 3px;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
   margin-bottom: 0.75rem;
 }
+.scene-thumb {
+  position: absolute; left: 0; top: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1), width 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+.scene-thumb.no-anim { transition: none; }
+@media (prefers-reduced-motion: reduce) { .scene-thumb { transition: none; } }
 .scene-switch button {
   font-family: var(--sans);
   font-size: 0.9rem;
   padding: 0.4rem 0.85rem;
-  border: 1.5px solid var(--rule);
+  position: relative; /* above the gliding highlight */
+  border: 0;
   border-radius: 999px;
   background: none;
   color: var(--graphite);
   cursor: pointer;
+  transition: color 0.3s;
 }
-.scene-switch button:hover { color: var(--ink); border-color: var(--graphite); }
-.scene-switch button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bench); }
+.scene-switch button:hover { color: var(--ink); }
+.scene-switch button[aria-pressed="true"] { color: var(--bench); }
+.scene-switch button:focus-visible { outline: 3px solid var(--pump); outline-offset: 2px; }
 #scene-canvas {
   display: block;
   width: 100%; height: auto;
@@ -332,6 +350,8 @@ figcaption {
   cursor: pointer;
 }
 .scene-action:hover { color: var(--pump-dark); text-decoration-thickness: 2px; }
+.scene-actions { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.scene-actions .scene-action[hidden] { display: none; }
 
 /* Section blocks: heading in a left column, content on the right ----- */
 .block {
