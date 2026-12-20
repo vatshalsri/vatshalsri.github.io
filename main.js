@@ -15,15 +15,15 @@
   apply();
 })();
 
-// Contact form: checks the fields, then sends them through FormSubmit, which
-// emails them to the address in the form's action. Without JavaScript the form
-// still posts normally and FormSubmit shows its own thank-you page.
+// Contact form: checks the fields, then sends them through Web3Forms, which
+// emails them to the site owner (the access key in the form says where).
+// Without JavaScript the form still posts normally to Web3Forms.
 (function () {
   const form = document.getElementById("contact-form");
   const status = document.getElementById("form-status");
   if (!form || !window.fetch) return;
   const submit = form.querySelector('button[type="submit"]');
-  const endpoint = form.action.replace("formsubmit.co/", "formsubmit.co/ajax/");
+  const endpoint = form.action;
 
   function setStatus(text, kind) {
     status.textContent = text;
@@ -61,15 +61,15 @@
     const help = data.getAll("help");
     data.delete("help");
     data.append("help", help.length ? help.join(", ") : "Not specified");
-    data.set("_replyto", data.get("email"));
+    data.set("replyto", data.get("email"));
 
     submit.disabled = true;
     setStatus("Sending…");
     // The mail relay can be slow: reassure after a few seconds, give up after a limit.
     const SLOW_MS = 4000;
-    const GIVE_UP_MS = 60000;
+    const GIVE_UP_MS = 15000;
     const abort = new AbortController();
-    const slowTimer = setTimeout(() => setStatus("Still sending. This can take up to a minute…"), SLOW_MS);
+    const slowTimer = setTimeout(() => setStatus("Still sending…"), SLOW_MS);
     const giveUpTimer = setTimeout(() => abort.abort(), GIVE_UP_MS);
     try {
       const res = await fetch(endpoint, {

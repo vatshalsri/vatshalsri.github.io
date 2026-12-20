@@ -28,12 +28,11 @@ npx serve .
 
 ## Contact form
 
-The form in the contact section sends through [FormSubmit](https://formsubmit.co), a free service with no account. Submissions arrive at the address in the form's `action` attribute in `index.html`.
+The form in the contact section sends through [Web3Forms](https://web3forms.com) (free, 250 messages a month). The hidden `access_key` field in `index.html` decides which inbox receives them; the key is safe to be public, as it can only deliver mail to that inbox.
 
-- **First use:** after the site is live, send one test message. FormSubmit emails a confirmation link to vatshal7885@gmail.com; click it once and every later submission is delivered.
-- The form only sends from a real web address (GitHub Pages, Netlify, or `npx serve .`), not from a file opened by double-clicking.
 - Replies: each email has the sender's address set as reply-to, so pressing Reply answers them.
-- To change the address, edit the form's `action` attribute; FormSubmit asks for confirmation again.
+- Spam: bots that tick the hidden `botcheck` box are discarded.
+- To send to a different inbox, get a new key at web3forms.com and replace the `access_key` value.
 
 ## To do before going live
 

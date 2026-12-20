@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612202018">
+  <link rel="stylesheet" href="styles.css?v=202612202024">
 </head>
 <body>
   <canvas id="modes-bg" class="modes-bg" aria-hidden="true"></canvas>
@@ -351,12 +351,14 @@
       <div class="block-body">
         <p class="intro">Building a quantum company and working out who to sell to, what to build or how to launch? Tell me about your technology, your stage and the decision in front of you, and I'll reply within a week.</p>
 
-        <form class="contact-form" id="contact-form" action="https://formsubmit.co/vatshal7885@gmail.com" method="POST" novalidate>
-          <input type="hidden" name="_subject" value="New enquiry from your website">
-          <input type="hidden" name="_template" value="table">
-          <!-- Spam trap: hidden from people, bots fill it in and are discarded -->
+        <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
+          <!-- Web3Forms access key: public by design, it can only deliver mail to the site owner -->
+          <input type="hidden" name="access_key" value="b3d42e75-4db8-416d-98f5-d5c9c4ce56fc">
+          <input type="hidden" name="subject" value="New enquiry from your website">
+          <input type="hidden" name="from_name" value="vatshalsri.github.io">
+          <!-- Spam trap: hidden from people, bots tick it and are discarded -->
           <div class="trap" aria-hidden="true">
-            <label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+            <label>Leave this unticked <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
           </div>
 
           <div class="field-row">
@@ -411,8 +413,8 @@
     <p>© 2026 Vatshal Srivastav. Delft, Netherlands.</p>
   </footer>
 
-  <script src="main.js?v=202612202018"></script>
-  <script src="scenes.js?v=202612202018"></script>
-  <script src="modes-bg.js?v=202612202018"></script>
+  <script src="main.js?v=202612202024"></script>
+  <script src="scenes.js?v=202612202024"></script>
+  <script src="modes-bg.js?v=202612202024"></script>
 </body>
 </html>
