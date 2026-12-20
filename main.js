@@ -1,45 +1,17 @@
-// Theme: follows the system setting unless the visitor picks Light or Dark.
-// The choice is saved; picking System clears it. The System option shows
-// which mode the system is currently using.
+// Theme: dark by default, light only when the system is set to light.
+// Follows the system live if it changes while the page is open.
 (function () {
   const root = document.documentElement;
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-  const systemLabel = document.getElementById("system-mode");
-  const radios = document.querySelectorAll('.theme-switch input[name="theme"]');
-
-  function saved() {
-    try {
-      const v = localStorage.getItem("theme");
-      return v === "light" || v === "dark" ? v : "system";
-    } catch (e) {
-      return "system";
-    }
-  }
+  const systemLight = window.matchMedia("(prefers-color-scheme: light)");
+  try { localStorage.removeItem("theme"); } catch (e) { /* storage blocked: nothing saved to clear */ }
 
   function apply() {
-    const choice = saved();
-    const system = systemDark.matches ? "dark" : "light";
-    const theme = choice === "system" ? system : choice;
-    if (systemLabel) systemLabel.textContent = `(${system})`;
-    radios.forEach((r) => { r.checked = r.value === choice; });
-    if (root.dataset.theme !== theme) {
-      root.dataset.theme = theme;
-    }
+    const theme = systemLight.matches ? "light" : "dark";
+    if (root.dataset.theme !== theme) root.dataset.theme = theme;
     document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }));
   }
 
-  radios.forEach((r) =>
-    r.addEventListener("change", () => {
-      try {
-        if (r.value === "system") localStorage.removeItem("theme");
-        else localStorage.setItem("theme", r.value);
-      } catch (e) {
-        root.dataset.theme = r.value === "system" ? (systemDark.matches ? "dark" : "light") : r.value;
-      }
-      apply();
-    })
-  );
-  systemDark.addEventListener("change", apply);
+  systemLight.addEventListener("change", apply);
   apply();
 })();
 
@@ -95,9 +67,9 @@
     setStatus("Sending…");
     // The mail relay can be slow: reassure after a few seconds, give up after a limit.
     const SLOW_MS = 4000;
-    const GIVE_UP_MS = 30000;
+    const GIVE_UP_MS = 60000;
     const abort = new AbortController();
-    const slowTimer = setTimeout(() => setStatus("Still sending. This can take up to half a minute…"), SLOW_MS);
+    const slowTimer = setTimeout(() => setStatus("Still sending. This can take up to a minute…"), SLOW_MS);
     const giveUpTimer = setTimeout(() => abort.abort(), GIVE_UP_MS);
     try {
       const res = await fetch(endpoint, {

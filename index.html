@@ -8,16 +8,12 @@
   <meta property="og:title" content="Vatshal Srivastav, Ph.D.">
   <meta property="og:description" content="Quantum physicist and team lead at Qblox. Advisory for quantum startups, from market to product to launch.">
   <meta property="og:image" content="assets/portrait-p2.jpg">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
   <script>
-    // Set the theme before the page paints, so it never flashes the wrong one.
-    (function () {
-      var saved = null;
-      try { saved = localStorage.getItem("theme"); } catch (e) {}
-      var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.theme =
-        saved === "light" || saved === "dark" ? saved : (systemDark ? "dark" : "light");
-    })();
+    // Set the theme before the page paints, so it never flashes the wrong one:
+    // dark by default, light only when the system asks for light.
+    document.documentElement.dataset.theme =
+      window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   </script>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,12 +36,6 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <fieldset class="theme-switch">
-      <legend class="visually-hidden">Colour theme</legend>
-      <label><input type="radio" name="theme" value="system" checked><span>System <span class="system-mode" id="system-mode"></span></span></label>
-      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
-      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
-    </fieldset>
   </header>
 
   <main id="main">
