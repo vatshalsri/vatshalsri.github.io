@@ -93,11 +93,18 @@
 
     submit.disabled = true;
     setStatus("Sending…");
+    // The mail relay can be slow: reassure after a few seconds, give up after a limit.
+    const SLOW_MS = 4000;
+    const GIVE_UP_MS = 30000;
+    const abort = new AbortController();
+    const slowTimer = setTimeout(() => setStatus("Still sending. This can take up to half a minute…"), SLOW_MS);
+    const giveUpTimer = setTimeout(() => abort.abort(), GIVE_UP_MS);
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { Accept: "application/json" },
         body: data,
+        signal: abort.signal,
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || body.success === "false" || body.success === false) throw new Error(body.message || res.status);
@@ -105,8 +112,12 @@
       form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
       setStatus("Message sent. I'll reply within a week.", "ok");
     } catch (err) {
-      setStatus("Your message didn't send. Check your connection and try again, or email me directly.", "error");
+      setStatus(err.name === "AbortError"
+        ? "Sending is taking too long. Try again in a minute, or email me directly."
+        : "Your message didn't send. Check your connection and try again, or email me directly.", "error");
     } finally {
+      clearTimeout(slowTimer);
+      clearTimeout(giveUpTimer);
       submit.disabled = false;
     }
   });
