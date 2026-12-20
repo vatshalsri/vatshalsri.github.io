@@ -128,7 +128,7 @@ a:hover { color: var(--pump-dark); text-decoration-thickness: 2px; }
   display: grid;
   grid-template-columns: minmax(0, 42rem) minmax(0, 22rem);
   justify-content: center;
-  align-items: start;
+  align-items: stretch; /* both panels share the taller one's height */
   gap: 1.5rem;
   max-width: 76rem;
   margin: 0 auto;
@@ -142,8 +142,17 @@ a:hover { color: var(--pump-dark); text-decoration-thickness: 2px; }
   object-fit: cover;
   object-position: 50% 30%;
   box-shadow: 0 0 0 4px var(--bench), 0 0 0 5.5px var(--rule);
-  margin-bottom: 2rem;
+  flex-shrink: 0;
 }
+
+/* Portrait and name side by side; they stack again on narrow phones. */
+.hero-id {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+  margin-bottom: 1.75rem;
+}
+.hero-id h1 { margin-bottom: 0; }
 
 h1 {
   font-size: var(--step-4);
@@ -192,7 +201,11 @@ h1 .degree { font-weight: 400; color: var(--graphite); }
   width: 100%;
   max-width: 22rem;
   padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
 }
+/* Centre the lattice in any extra height the stretched panel gets. */
+.scene-figure #scene-canvas { margin-block: auto; }
 
 /* Blur-glass panels: heavy frost, a translucent tint, a light-catching rim
    (brightest top-left), an inner highlight, a soft shadow and fine grain. */
@@ -621,6 +634,7 @@ time {
   .site-header ul { flex-wrap: wrap; gap: 0 1.1rem; }
   .wordmark { margin-right: 0; }
   .portrait { width: 140px; height: 140px; }
+  .hero-id { flex-direction: column; align-items: flex-start; }
 }
 
 /* Phones and tablets: no hover, so the hint talks about tapping, and
