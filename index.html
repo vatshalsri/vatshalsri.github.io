@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vatshal Srivastav, Ph.D. | Quantum physicist and advisor</title>
+  <meta name="description" content="Quantum physicist leading Quantum Application Engineering at Qblox, Delft. Independent advisory for quantum startups: market discovery, product requirements and go-to-market. Expertise in HPC and quantum computing, metropolitan quantum networks, control electronics, and FPGA and ASIC development.">
+  <meta property="og:title" content="Vatshal Srivastav, Ph.D.">
+  <meta property="og:description" content="Quantum physicist and team lead at Qblox. Advisory for quantum startups, from market to product to launch.">
+  <meta property="og:image" content="assets/portrait-p2.jpg">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Set the theme before the page paints, so it never flashes the wrong one.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme =
+        saved === "light" || saved === "dark" ? saved : (systemDark ? "dark" : "light");
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="modes-bg" class="modes-bg" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="#top">Vatshal Srivastav</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#advisory">Advisory</a></li>
+        <li><a href="#expertise">Expertise</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#publications">Publications</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <fieldset class="theme-switch">
+      <legend class="visually-hidden">Colour theme</legend>
+      <label><input type="radio" name="theme" value="system" checked><span>System <span class="system-mode" id="system-mode"></span></span></label>
+      <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+    </fieldset>
+  </header>
+
+  <main id="main">
+    <div class="hero-wrap">
+    <section class="hero" id="top" aria-labelledby="name">
+      <div class="hero-text glass">
+        <img class="portrait" src="assets/portrait-p2.jpg" alt="Portrait of Vatshal Srivastav" width="200" height="200">
+        <h1 id="name">Vatshal Srivastav, <span class="degree">Ph.D.</span></h1>
+        <p class="lede">Quantum physicist. I lead the Quantum Application Engineering team at Qblox in Delft, building and validating applications on full-stack quantum computing control hardware and software for superconducting and optically addressable qubits. Co-inventor on four patents.</p>
+        <p class="availability">Alongside that, I help quantum startups find their market, define what their product needs to do, and plan how to bring it to customers.</p>
+        <div class="actions">
+          <a class="button primary" href="#contact">Discuss a project</a>
+          <a class="button" href="assets/Vatshal_Srivastav_CV.pdf" download>Download CV (PDF)</a>
+        </div>
+        <p class="bg-hint">Hidden behind this page are Laguerre–Gauss and Bessel modes, shapes of structured light like the photons that carried the high-dimensional entanglement in my doctoral work. Move your cursor to reveal them, or click anywhere to send a ripple through them.</p>
+      </div>
+
+      <figure class="scene-figure glass">
+        <div class="scene-switch" role="group" aria-label="Illustration">
+          <button type="button" data-scene="qec" aria-pressed="true">Error correction</button>
+          <button type="button" data-scene="network" aria-pressed="false">Quantum network</button>
+        </div>
+        <canvas id="scene-canvas" width="520" height="520" role="img" aria-label="A distance-5 surface code"></canvas>
+        <figcaption>
+          <span class="scene-label" id="scene-label"></span>
+          <span id="scene-text"></span>
+          <button type="button" class="scene-action" id="scene-action">Add an error</button>
+        </figcaption>
+      </figure>
+    </section>
+    </div>
+
+    <section class="block" id="advisory" aria-labelledby="advisory-title">
+      <h2 id="advisory-title">Working with startups</h2>
+      <div class="block-body">
+        <p class="intro">Great quantum technology still needs a market, a product and a way to reach customers. I help startups with all three, drawing on five years building quantum experiments in the lab and more than two turning market needs into products at a quantum control hardware company.</p>
+
+        <ol class="offers">
+          <li class="offer">
+            <span class="step" aria-hidden="true">1</span>
+            <details class="drop">
+              <summary><h3>Market discovery</h3></summary>
+              <div class="drop-body">
+                <p>Find out who will buy your technology and why: which customers, from research labs to hardware builders and enterprise users, the problems they pay to solve, and whether the timing is right.</p>
+                <p class="basis">From working with customers and partners across the quantum ecosystem, and supporting global sales.</p>
+              </div>
+            </details>
+          </li>
+          <li class="offer">
+            <span class="step" aria-hidden="true">2</span>
+            <details class="drop">
+              <summary><h3>Product requirements</h3></summary>
+              <div class="drop-body">
+                <p>Turn what that market needs into a product your engineers can build: clear requirements, agreed priorities, and a roadmap that puts them in order.</p>
+                <p class="basis">From owning the roadmap for several concurrent product initiatives, translating market requirements into control-stack features.</p>
+              </div>
+            </details>
+          </li>
+          <li class="offer">
+            <span class="step" aria-hidden="true">3</span>
+            <details class="drop">
+              <summary><h3>Go-to-market</h3></summary>
+              <div class="drop-body">
+                <p>Plan how the product reaches customers: positioning, technical demonstrations, conference presence, and preparing the people who sell it.</p>
+                <p class="basis">From supporting global sales and designing technical sales training.</p>
+              </div>
+            </details>
+          </li>
+        </ol>
+
+        <p class="note">Work with me on one stage or all three. Engagements are scoped per project, and this work is independent of my employer.</p>
+      </div>
+    </section>
+
+    <section class="block" id="expertise" aria-labelledby="expertise-title">
+      <h2 id="expertise-title">Expertise</h2>
+      <div class="block-body wide">
+        <div class="expertise">
+          <details class="drop area">
+            <summary><h3>HPC and quantum computing</h3></summary>
+            <div class="drop-body">
+              <p>Integrating quantum processors with high-performance computing: hybrid quantum–classical workflows, the classical side of the stack, and use cases that make the most of both.</p>
+              <p class="basis">Further reading: <a href="https://arxiv.org/abs/2510.25213">the NVQLink white paper</a>, an architecture for tightly coupling HPC with quantum processors (arXiv:2510.25213).</p>
+            </div>
+          </details>
+          <details class="drop area">
+            <summary><h3>Metropolitan quantum networks</h3></summary>
+            <div class="drop-body">
+              <p>City-scale entanglement distribution over deployed optical fibre, from photonic sources to certifying the entanglement that arrives. Built on my research designing platforms that send spatial and temporal entanglement over long fibre.</p>
+              <p class="basis">My paper <a href="https://journals.aps.org/prx/abstract/10.1103/PhysRevX.12.041023">Quick quantum steering: overcoming loss and noise with qudits</a> (<i>Physical Review X</i>, 2022) shows how to verify entanglement over lossy, noisy links. See also the <a href="https://quantuminternetalliance.org/">Quantum Internet Alliance</a>, Europe's programme to build a quantum internet.</p>
+            </div>
+          </details>
+          <details class="drop area">
+            <summary><h3>Control electronics</h3></summary>
+            <div class="drop-body">
+              <p>Control stacks for superconducting and optically addressable qubits, from pulse sequencing to validating applications on real hardware, and the requirements that shape the next generation of instruments.</p>
+            </div>
+          </details>
+          <details class="drop area">
+            <summary><h3>FPGA and ASIC development</h3></summary>
+            <div class="drop-body">
+              <p>Real-time logic for quantum use cases such as fast feedback and quantum error correction, and deciding what belongs in an FPGA, an ASIC or software. Co-inventor on four patents, including a real-time orchestrator for quantum error correction experiments.</p>
+            </div>
+          </details>
+          <details class="drop area">
+            <summary><h3>Use cases for the quantum workforce</h3></summary>
+            <div class="drop-body">
+              <p>Designing hands-on use cases and training that turn quantum concepts into practical skills for engineers, sales teams and students, from internal hackathons to course design.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      <div class="block-body">
+        <ol class="timeline">
+          <li class="role">
+            <div class="role-head">
+              <h3>Qblox</h3>
+              <p class="where">Delft, Netherlands</p>
+            </div>
+            <ol class="progression" aria-label="Roles at Qblox">
+              <li><span class="title">Lead, Quantum Application Engineering</span> <time>Sep 2026 – present</time></li>
+              <li><span class="title">Senior Quantum Application Engineer</span> <time>Jan – Aug 2026</time></li>
+              <li><span class="title">Quantum Application Engineer</span> <time>Sep 2024 – Dec 2025</time></li>
+            </ol>
+            <ul class="points">
+              <li><strong>Technical leadership.</strong> Leading the Quantum Application Engineering team, bridging business goals with what is technically feasible.</li>
+              <li><strong>AI strategy and adoption.</strong> Setting the team&rsquo;s AI strategy and driving cross-functional adoption of AI tools and automated workflows, with governance and quality checks built in.</li>
+              <li><strong>Product ownership.</strong> Setting the roadmap for several concurrent initiatives and aligning cross-functional teams to turn market requirements into control-stack features.</li>
+              <li><strong>Hardware and IP.</strong> Co-inventor on four patents, including a real-time orchestrator for quantum error correction experiments, a key differentiator in that market.</li>
+              <li><strong>Applications.</strong> Designed and validated use cases on superconducting and optically addressable qubit platforms.</li>
+            </ul>
+          </li>
+
+          <li class="role">
+            <div class="role-head">
+              <h3>Research Associate</h3>
+              <p class="where">Experimental Quantum Photonics, BBQ Lab, Heriot-Watt University</p>
+              <time>Oct 2023 – Sep 2024</time>
+            </div>
+            <ul class="points">
+              <li>Led research projects on quantum systems beyond the qubit regime.</li>
+              <li>Designed photonic platforms that distribute spatial and temporal entanglement over long optical fibre.</li>
+              <li>Mentored Ph.D. students on their projects and publications.</li>
+            </ul>
+          </li>
+
+          <li class="role">
+            <div class="role-head">
+              <h3>Ph.D. Researcher</h3>
+              <p class="where">Quantum Information, BBQ Lab, Heriot-Watt University</p>
+              <time>Aug 2019 – Oct 2023</time>
+            </div>
+            <ul class="points">
+              <li>Developed theory and experiments to generate and certify entanglement in real-world conditions: 7 co-authored publications and more than 10 international conference talks.</li>
+              <li>Wrote Python and MATLAB libraries to control CCD cameras, lasers, spatial light modulators, digital micromirror devices and superconducting nanowire detectors.</li>
+              <li>Led a collaboration with the University of Geneva and Zuse Institute Berlin, resulting in 2 peer-reviewed articles.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="block" id="publications" aria-labelledby="publications-title">
+      <h2 id="publications-title">Publications</h2>
+      <div class="block-body">
+        <ul class="papers">
+          <li>
+            <a href="https://journals.aps.org/prx/abstract/10.1103/PhysRevX.12.041023">Quick quantum steering: overcoming loss and noise with qudits</a>
+            <p><b>V. Srivastav</b> et al. <i>Physical Review X</i> 12, 041023 (2022)</p>
+            <details class="coverage">
+              <summary>In the news: 145 outlets</summary>
+              <div class="coverage-body">
+                <p>Altmetric attention score of 1,085, ranked first of the 2,883 <i>Physical Review X</i> papers it tracks.</p>
+                <ul>
+                  <li><a href="https://link.aps.org/doi/10.1103/Physics.15.s168">Quantum steering that's robust to loss and noise</a> <span class="outlet"><i>Physics</i>, American Physical Society</span></li>
+                  <li><a href="https://phys.org/news/2022-11-quantum-unhackable-communications-networks.html">Quantum leap for research into unhackable communications networks</a> <span class="outlet">Phys.org</span></li>
+                  <li><a href="https://optics.org/news/13/12/2">Heriot-Watt team improves robustness of quantum communications</a> <span class="outlet">Optics.org</span></li>
+                  <li><a href="https://uk.news.yahoo.com/research-paves-way-communications-cannot-000100430.html">Research paves way for communications that cannot be hacked, scientists say</a> <span class="outlet">Press Association, carried by The Independent, Daily Mail, Evening Standard, Yahoo News, MSN, the Irish Examiner and more than 130 UK regional papers</span></li>
+                  <li><a href="https://scottishbusinessnews.net/quantum-leap-for-heriot-watt-research-into-unhackable-communications-networks/">Quantum leap for Heriot-Watt research into unhackable communications networks</a> <span class="outlet">Scottish Business News</span></li>
+                </ul>
+                <p><a href="https://aps.altmetric.com/details/123411233">See all coverage on Altmetric</a></p>
+              </div>
+            </details>
+          </li>
+          <li>
+            <a href="https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.126.200404">Genuine high-dimensional quantum steering</a>
+            <p>S. Designolle, <b>V. Srivastav</b> et al. <i>Physical Review Letters</i> 126, 200404 (2021)</p>
+          </li>
+          <li>
+            <a href="https://quantum-journal.org/papers/q-2020-12-24-376/">High-dimensional pixel entanglement: efficient generation and certification</a>
+            <p>N. H. Valencia, <b>V. Srivastav</b> et al. <i>Quantum</i> 4, 376 (2020)</p>
+          </li>
+        </ul>
+
+        <details class="more">
+          <summary>Show all publications</summary>
+          <ul class="papers">
+            <li>
+              <a href="https://journals.aps.org/prapplied/abstract/10.1103/PhysRevApplied.18.054006">Characterising and tailoring spatial correlations in multimode parametric down-conversion</a>
+              <p><b>V. Srivastav</b> et al. <i>Physical Review Applied</i> 18, 054006 (2022)</p>
+            </li>
+            <li>
+              <a href="https://iopscience.iop.org/article/10.1088/2040-8986/ac213c">Entangled ripples and twists of light: radial and azimuthal Laguerre–Gaussian mode entanglement</a>
+              <p>N. H. Valencia, <b>V. Srivastav</b> et al. <i>Journal of Optics</i> 23, 104001 (2021)</p>
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2304.05286">Unveiling the non-Abelian statistics of D(S<sub>3</sub>) anyons via photonic simulation</a>
+              <p>S. Goel, <b>V. Srivastav</b> et al. Accepted in <i>Physical Review Letters</i> (2023)</p>
+            </li>
+            <li>
+              <a href="https://arxiv.org/abs/2408.15880">Certifying high-dimensional quantum channels</a>
+              <p>S. Engineer, <b>V. Srivastav</b> et al. arXiv:2408.15880 (2024)</p>
+            </li>
+            <li>
+              <a href="https://journals.aps.org/prb/abstract/10.1103/PhysRevB.100.144203">Dynamical quantum phase transitions in extended toric-code models</a>
+              <p><b>V. Srivastav</b> et al. <i>Physical Review B</i> 100, 144203 (2019)</p>
+            </li>
+            <li>
+              <a href="https://www.ros.hw.ac.uk/items/83bb326e-1c62-4ec3-8309-9a8b044b0d0f">Adventures in high dimensions: unveiling the power of high-dimensional entanglement</a>
+              <p><b>V. Srivastav</b>. Doctoral thesis, Heriot-Watt University (2023). Thesis of the Year Prize.</p>
+            </li>
+            <li>
+              <span class="paper-title">Noise-robust and loss-tolerant quantum steering with qudits</span>
+              <p><b>V. Srivastav</b> et al. Quantum 2.0 Conference, Optica, paper QTu3B.4 (2022)</p>
+            </li>
+            <li>
+              <span class="paper-title">Genuine high-dimensional quantum steering</span>
+              <p><b>V. Srivastav</b> et al. Frontiers in Optics + Laser Science, Optica, paper LW5F.3 (2021)</p>
+            </li>
+          </ul>
+          <p class="note">The complete, current list is on <a href="https://scholar.google.com/citations?user=AQF1QmUAAAAJ&amp;hl=en">Google Scholar</a> and <a href="https://orcid.org/0000-0002-0586-5498">ORCID</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="block" id="talks" aria-labelledby="talks-title">
+      <h2 id="talks-title">Talks</h2>
+      <div class="block-body">
+        <ul class="talks">
+          <li><span class="talk">Quick quantum steering with qudits</span> <span class="venue">Invited seminar, University of Geneva, 2023</span></li>
+          <li><span class="talk">Adventures of photons in higher dimensions</span> <span class="venue">QuIC Seminar, IIT Kanpur, 2023</span></li>
+          <li><span class="talk">Noise-robust and loss-tolerant quantum steering with qudits</span> <span class="venue">Photon 2022; Quantum 2.0, Boston, 2022</span></li>
+          <li><span class="talk">High-dimensional entanglement platforms</span> <span class="venue">University of Chicago, 2022</span></li>
+          <li><span class="talk">Genuine high-dimensional quantum steering</span> <span class="venue">Frontiers in Optics 2021; Bristol Quantum Information Workshop 2021; Q-Turn 2020, Silver Presentation Prize; Photon 2020</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block" id="education" aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <div class="block-body">
+        <div class="degrees">
+          <div class="degree-item">
+            <h3>Ph.D. in Physics</h3>
+            <p class="where">Heriot-Watt University, Edinburgh <time>2019 – 2023</time></p>
+            <ul class="points">
+              <li>Thesis of the Year Prize</li>
+              <li>Postgraduate awards for excellent performance, first and second year</li>
+              <li>Prof. Julian Jones Prize, a €2,330 travel grant for collaborative research</li>
+            </ul>
+          </div>
+          <div class="degree-item">
+            <h3>B.S. and M.S. in Physics</h3>
+            <p class="where">IIT Kanpur, India <time>2014 – 2019</time></p>
+            <ul class="points">
+              <li>M.S. CGPA 10/10</li>
+              <li>INSPIRE fellowship, Ministry of Science and Technology, India</li>
+              <li>Undergraduate research on the surface code for fault-tolerant quantum computing, published in <i>Physical Review B</i></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="skills">
+          <div>
+            <h3>Programming</h3>
+            <p>Python, qblox-scheduler, Qiskit, Quantify, Q1ASM, VHDL, Verilog, MATLAB, Mathematica, LabVIEW, C, C++, Fortran</p>
+          </div>
+          <div>
+            <h3>AI and ML engineering</h3>
+            <p>Python, PyTorch, TensorFlow, LLM integration, retrieval-augmented generation (RAG), model evaluation, MLOps</p>
+          </div>
+          <div>
+            <h3>AI strategy and operations</h3>
+            <p>Workflow automation, AI governance and QA, product scoping, prompt architecture</p>
+          </div>
+          <div>
+            <h3>Design</h3>
+            <p>AutoCAD, Blender, Illustrator, Photoshop, Inkscape, LaTeX</p>
+          </div>
+          <div>
+            <h3>Languages</h3>
+            <p>English and Hindi, fluent. German, intermediate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="beyond" aria-labelledby="beyond-title">
+      <h2 id="beyond-title">Beyond work</h2>
+      <div class="block-body">
+        <p>I helped raise €17,000 with the SwaTaleem Foundation for girls' education in India during the pandemic, taught at PRAYAS for children around the IIT Kanpur campus, and co-designed a MATLAB course at Heriot-Watt. Off the clock I dance salsa and ceilidh.</p>
+      </div>
+    </section>
+
+    <section class="block contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <div class="block-body">
+        <p class="intro">Building a quantum company and working out who to sell to, what to build or how to launch? Tell me about your technology, your stage and the decision in front of you, and I'll reply within a week.</p>
+
+        <form class="contact-form" id="contact-form" action="https://formsubmit.co/vatshal7885@gmail.com" method="POST" novalidate>
+          <input type="hidden" name="_subject" value="New enquiry from your website">
+          <input type="hidden" name="_template" value="table">
+          <!-- Spam trap: hidden from people, bots fill it in and are discarded -->
+          <div class="trap" aria-hidden="true">
+            <label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="cf-email">Email</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cf-company">Company <span class="optional">(optional)</span></label>
+            <input id="cf-company" name="company" type="text" autocomplete="organization">
+          </div>
+
+          <fieldset class="field">
+            <legend>Where do you need help? <span class="optional">(optional, choose any)</span></legend>
+            <div class="choices">
+              <label class="choice"><input type="checkbox" name="help" value="Market discovery"><span>Market discovery</span></label>
+              <label class="choice"><input type="checkbox" name="help" value="Product requirements"><span>Product requirements</span></label>
+              <label class="choice"><input type="checkbox" name="help" value="Go-to-market"><span>Go-to-market</span></label>
+              <label class="choice"><input type="checkbox" name="help" value="Not sure yet"><span>Not sure yet</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="6" required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="button primary" type="submit">Send message</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+
+        <p class="direct">Prefer email? Write to <a href="mailto:vatshal7885@gmail.com">vatshal7885@gmail.com</a>.</p>
+        <ul class="links">
+          <li><a href="https://linkedin.com/in/vatsalyasrivas1">LinkedIn</a></li>
+          <li><a href="https://scholar.google.com/citations?user=AQF1QmUAAAAJ&amp;hl=en">Google Scholar</a></li>
+          <li><a href="https://orcid.org/0000-0002-0586-5498">ORCID</a></li>
+          <li><a href="https://github.com/vatshalsri">GitHub</a></li>
+          <li><a href="assets/Vatshal_Srivastav_CV.pdf" download>CV (PDF)</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Vatshal Srivastav. Delft, Netherlands.</p>
+  </footer>
+
+  <script src="main.js"></script>
+  <script src="scenes.js"></script>
+  <script src="modes-bg.js"></script>
+</body>
+</html>

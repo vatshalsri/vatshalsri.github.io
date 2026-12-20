@@ -1,0 +1,8 @@
+# Private: the CV source and the full PDF contain the phone number.
+# The site serves assets/Vatshal_Srivastav_CV.pdf, a copy without it.
+assets/CV_Vatshal_Srivastav_2024/
+assets/CV_Vatshal_Srivastav_2024.pdf
+
+# Unused originals of the portrait
+assets/p2.jpeg
+assets/portrait.png
